@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="WatchTogether">
+  <meta name="theme-color" content="#090d16">
+  <meta name="description" content="Watch videos together in real-time with friends on iOS, Android, and Windows. Synchronized playback, live chat, and reactions.">
+
+  <title>WatchTogether - Sync Stream for iOS, Android & Windows</title>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body class="platform-detect">
+
+  <!-- TOP APP HEADER -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-icon">🍿</span>
+        <span class="logo-text">Watch<span class="accent-text">Together</span></span>
+      </div>
+      <div class="live-pill" id="connectionStatus">
+        <span class="status-dot"></span>
+        <span class="status-label">Connecting...</span>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="room-pill" id="roomCodeDisplay" title="Click to copy invite link">
+        <span class="room-icon">🔗</span>
+        <span class="room-label">ROOM:</span>
+        <span class="room-id" id="currentRoomIdText">lounge</span>
+        <button class="copy-btn" id="btnCopyRoom" aria-label="Copy Room Link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <!-- VOICE CHAT CONTROLS -->
+      <div class="voice-dock" id="voiceDock">
+        <button class="voice-pill-btn" id="btnJoinVoice" title="Join Live Voice Chat">
+          <span class="voice-pill-icon">🎙️</span>
+          <span class="voice-pill-text">Join Voice</span>
+        </button>
+
+        <div class="voice-active-group hidden" id="voiceActiveGroup">
+          <button class="voice-btn mic-btn" id="btnToggleMic" title="Toggle Microphone (V)" aria-label="Toggle Microphone">
+            <svg class="mic-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+            <svg class="mic-off hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+          </button>
+
+          <button class="voice-btn deafen-btn" id="btnToggleDeafen" title="Deafen / Mute incoming audio" aria-label="Deafen Audio">
+            <svg class="deafen-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+            <svg class="deafen-on hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+          </button>
+
+          <button class="voice-btn leave-btn" id="btnLeaveVoice" title="Disconnect from Voice" aria-label="Leave Voice">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.8 19.8 0 0 1-3.12-8.69A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path><line x1="23" y1="1" x2="1" y2="23"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="icon-btn qr-btn" id="btnOpenQr" title="Show QR Code for Mobile" aria-label="QR Code">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+      </button>
+
+      <button class="icon-btn resync-btn" id="btnManualResync" title="Force Resync with Host">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/></svg>
+        <span class="btn-text desktop-only">Resync</span>
+      </button>
+
+      <div class="user-chip" id="btnChangeProfile" title="Edit your name">
+        <span class="user-avatar" id="myAvatar">🎬</span>
+        <span class="user-name" id="myName">Viewer</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER (SPLIT ON DESKTOP, STACKED/TABS ON MOBILE) -->
+  <main class="main-stage" id="mainStage">
+
+    <!-- LEFT: VIDEO CINEMA AREA -->
+    <section class="video-section" id="videoSection">
+      <div class="video-container" id="videoContainer">
+        
+        <!-- HTML5 Video Element -->
+        <video 
+          id="mainVideo" 
+          playsinline 
+          webkit-playsinline 
+          preload="auto"
+          crossorigin="anonymous">
+          <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+          Your browser does not support HTML5 video.
+        </video>
+
+        <!-- YouTube Player Container -->
+        <div id="youtubePlayerContainer" class="hidden">
+          <div id="ytPlayer"></div>
+        </div>
+
+        <!-- Floating Voice Active Speakers HUD -->
+        <div class="voice-speakers-hud" id="voiceSpeakersHud"></div>
+
+        <!-- Floating Reactions Burst Canvas/Overlay -->
+        <div class="reactions-layer" id="reactionsLayer"></div>
+
+        <!-- Big Center Play/Pause Pulsing Overlay -->
+        <div class="center-play-overlay" id="centerPlayOverlay">
+          <button class="big-play-btn" id="bigPlayBtn" aria-label="Toggle Play">
+            <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <svg class="pause-icon hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+          </button>
+        </div>
+
+        <!-- Notification Toast within Video -->
+        <div class="video-toast" id="videoToast"></div>
+
+        <!-- Lock Watermark if Room is Locked by Host -->
+        <div class="host-lock-badge hidden" id="hostLockBadge">
+          <span>🔒 Host Locked</span>
+        </div>
+
+        <!-- CUSTOM PLAYER CONTROLS BAR -->
+        <div class="player-controls" id="playerControls">
+          <!-- Scrub Progress Bar -->
+          <div class="progress-container" id="progressContainer">
+            <div class="progress-buffer" id="progressBuffer"></div>
+            <div class="progress-played" id="progressPlayed"></div>
+            <div class="progress-scrubber" id="progressScrubber"></div>
+            <div class="progress-tooltip" id="progressTooltip">00:00</div>
+          </div>
+
+          <!-- Bottom Buttons Row -->
+          <div class="controls-bar">
+            <div class="controls-group left">
+              <button class="ctrl-btn" id="btnPlayPause" aria-label="Play/Pause">
+                <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <svg class="icon-pause hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+              </button>
+
+              <button class="ctrl-btn" id="btnRewind" title="Rewind 10s">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg>
+                <span class="ctrl-sub">10</span>
+              </button>
+
+              <button class="ctrl-btn" id="btnForward" title="Forward 10s">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"/></svg>
+                <span class="ctrl-sub">10</span>
+              </button>
+
+              <!-- Volume Control -->
+              <div class="volume-box">
+                <button class="ctrl-btn" id="btnMute" aria-label="Mute/Unmute">
+                  <svg class="vol-high" viewBox="0 0 24 24" fill="currentColor"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                  <svg class="vol-muted hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+                </button>
+                <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.05" value="1" aria-label="Volume Slider">
+              </div>
+
+              <!-- Time display -->
+              <div class="time-display" id="timeDisplay">
+                <span id="currentTime">00:00</span> / <span id="durationTime">00:00</span>
+              </div>
+            </div>
+
+            <!-- Current Video Title -->
+            <div class="video-meta-title" id="currentVideoTitle">
+              Big Buck Bunny (Sample)
+            </div>
+
+            <div class="controls-group right">
+              <button class="ctrl-btn desktop-only" id="btnHostLockToggle" title="Lock controls to Host only">
+                <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              </button>
+
+              <button class="ctrl-btn" id="btnPip" title="Picture in Picture">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><rect x="12" y="9" width="8" height="6" rx="1" ry="1" fill="currentColor"></rect></svg>
+              </button>
+
+              <button class="ctrl-btn desktop-only" id="btnTheater" title="Theater Mode (T)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="2" y1="9" x2="22" y2="9"></line></svg>
+              </button>
+
+              <button class="ctrl-btn" id="btnFullscreen" title="Fullscreen (F)">
+                <svg class="fs-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+                <svg class="fs-exit hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tap to Unmute Overlay for iOS Auto-play Restrictions -->
+        <div class="ios-sound-prompt hidden" id="soundPrompt">
+          <button class="sound-prompt-btn" id="btnEnableAudio">
+            <span class="icon">🔊</span>
+            <span>Tap to Enable Audio</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Floating Reactions Bar under Video on Mobile/Windows -->
+      <div class="quick-reactions-bar">
+        <span class="react-label">React:</span>
+        <div class="emoji-cluster" id="emojiCluster">
+          <button class="emoji-btn" data-emoji="❤️" title="Love">❤️</button>
+          <button class="emoji-btn" data-emoji="😂" title="Laugh">😂</button>
+          <button class="emoji-btn" data-emoji="🔥" title="Fire">🔥</button>
+          <button class="emoji-btn" data-emoji="🍿" title="Popcorn">🍿</button>
+          <button class="emoji-btn" data-emoji="😮" title="Shocked">😮</button>
+          <button class="emoji-btn" data-emoji="🎉" title="Party">🎉</button>
+          <button class="emoji-btn" data-emoji="👏" title="Clap">👏</button>
+          <button class="emoji-btn" data-emoji="😱" title="Scream">😱</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: INTERACTIVE SIDEBAR / MOBILE BOTTOM SHEET -->
+    <aside class="sidebar-section" id="sidebarSection">
+      
+      <!-- Navigation Tabs -->
+      <nav class="sidebar-nav">
+        <button class="nav-tab active" data-tab="chat" id="tabChatBtn">
+          <span>💬 Chat</span>
+          <span class="unread-badge hidden" id="unreadBadge">0</span>
+        </button>
+        <button class="nav-tab" data-tab="participants" id="tabUsersBtn">
+          <span>👥 Watchers</span>
+          <span class="badge" id="participantCount">1</span>
+        </button>
+        <button class="nav-tab" data-tab="playlist" id="tabPlaylistBtn">
+          <span>🎬 Videos</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: LIVE CHAT -->
+      <div class="tab-pane active" id="paneChat">
+        <div class="chat-messages" id="chatMessages">
+          <div class="system-bubble">
+            <span class="bubble-icon">👋</span>
+            <div class="bubble-body">
+              <strong>Welcome to WatchTogether!</strong>
+              <p>Share your room link or QR code with friends on iPhone, Android, or Windows PC. Playback stays in sync!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input Form -->
+        <form class="chat-input-bar" id="chatForm">
+          <input 
+            type="text" 
+            id="chatInput" 
+            placeholder="Type a message or react..." 
+            autocomplete="off" 
+            maxlength="280">
+          <button type="submit" class="send-btn" id="btnSendChat" aria-label="Send Message">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          </button>
+        </form>
+      </div>
+
+      <!-- TAB 2: ROOM PARTICIPANTS & SHARING -->
+      <div class="tab-pane" id="paneParticipants">
+        <div class="share-box">
+          <div class="share-title">Invite Friends</div>
+          <p class="share-desc">Works on any browser: Safari on iPhone, Chrome on Android, Edge/Chrome on Windows.</p>
+          <div class="share-actions">
+            <button class="action-btn primary" id="btnShareNative">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+              <span>Share Invite</span>
+            </button>
+            <button class="action-btn secondary" id="btnShowQrInside">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              <span>Show QR</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="participants-list-wrap">
+          <div class="sub-header">In this room (<span id="userCountSub">1</span>)</div>
+          <ul class="participants-list" id="participantsList">
+            <!-- Populated dynamically -->
+          </ul>
+        </div>
+      </div>
+
+      <!-- TAB 3: VIDEO PLAYLIST & CUSTOM SOURCES -->
+      <div class="tab-pane" id="panePlaylist">
+        <!-- Change Source Input -->
+        <div class="source-card">
+          <div class="source-title">Load Custom Video or YouTube</div>
+          <div class="input-row">
+            <input 
+              type="url" 
+              id="inputCustomUrl" 
+              placeholder="Paste MP4, WebM, or YouTube URL..."
+              autocomplete="off">
+            <button class="action-btn primary" id="btnLoadCustomVideo">Load</button>
+          </div>
+          <div class="or-divider"><span>OR PICK LOCAL FILE</span></div>
+          <label class="file-upload-label">
+            <input type="file" id="localVideoPicker" accept="video/mp4,video/webm,video/ogg,video/quicktime">
+            <span class="upload-icon">📁</span>
+            <span class="upload-text">Choose local video from device</span>
+          </label>
+          <div class="hint-text">Local files play instantly without uploading! All members can select the same file or watch in sync.</div>
+        </div>
+
+        <!-- Curated Preset Stream Channels -->
+        <div class="sub-header">Curated Free Movies & Demos</div>
+        <div class="preset-videos-list" id="presetVideosList">
+          <div class="preset-card active" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" data-title="Big Buck Bunny (Animation HD)">
+            <div class="preset-thumb">🐰</div>
+            <div class="preset-info">
+              <div class="preset-name">Big Buck Bunny</div>
+              <div class="preset-sub">Open-Source 3D Animation • 1080p</div>
+            </div>
+            <span class="play-badge">Play</span>
+          </div>
+
+          <div class="preset-card" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" data-title="Sintel - Blender Fantasy Short">
+            <div class="preset-thumb">🐉</div>
+            <div class="preset-info">
+              <div class="preset-name">Sintel</div>
+              <div class="preset-sub">Epic Fantasy Cinema • 4K Blender</div>
+            </div>
+            <span class="play-badge">Play</span>
+          </div>
+
+          <div class="preset-card" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" data-title="Tears of Steel (Sci-Fi Short)">
+            <div class="preset-thumb">🤖</div>
+            <div class="preset-info">
+              <div class="preset-name">Tears of Steel</div>
+              <div class="preset-sub">Sci-Fi VFX Short • Blender Studio</div>
+            </div>
+            <span class="play-badge">Play</span>
+          </div>
+
+          <div class="preset-card" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" data-title="Elephants Dream (Surreal 3D)">
+            <div class="preset-thumb">🐘</div>
+            <div class="preset-info">
+              <div class="preset-name">Elephants Dream</div>
+              <div class="preset-sub">Surreal CGI Classic • High Bitrate</div>
+            </div>
+            <span class="play-badge">Play</span>
+          </div>
+
+          <div class="preset-card" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" data-title="Chromecast - Blazes Trailer">
+            <div class="preset-thumb">🔥</div>
+            <div class="preset-info">
+              <div class="preset-name">For Bigger Blazes</div>
+              <div class="preset-sub">Action Demo Clip • 60 FPS</div>
+            </div>
+            <span class="play-badge">Play</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- USER PROFILE MODAL -->
+  <div class="modal-backdrop hidden" id="profileModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Customize Profile</h3>
+        <button class="modal-close" id="btnCloseProfile">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="modal-label">Choose an Avatar</label>
+        <div class="avatar-grid" id="avatarGrid">
+          <button class="avatar-option selected">🎬</button>
+          <button class="avatar-option">🍿</button>
+          <button class="avatar-option">🐱</button>
+          <button class="avatar-option">🦊</button>
+          <button class="avatar-option">🐼</button>
+          <button class="avatar-option">🚀</button>
+          <button class="avatar-option">👾</button>
+          <button class="avatar-option">⭐</button>
+          <button class="avatar-option">🎧</button>
+          <button class="avatar-option">⚡</button>
+        </div>
+
+        <label class="modal-label" for="inputNickname">Your Display Name</label>
+        <input type="text" id="inputNickname" class="modal-input" maxlength="20" placeholder="Enter nickname...">
+      </div>
+      <div class="modal-footer">
+        <button class="action-btn secondary" id="btnCancelProfile">Cancel</button>
+        <button class="action-btn primary" id="btnSaveProfile">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR CODE MODAL FOR MOBILE SCANNING -->
+  <div class="modal-backdrop hidden" id="qrModal">
+    <div class="modal-card qr-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Scan on iPhone or Android</h3>
+        <button class="modal-close" id="btnCloseQr">&times;</button>
+      </div>
+      <div class="modal-body qr-body">
+        <p class="qr-instructions">Open your phone camera to join this exact room synchronously:</p>
+        <div class="qr-frame" id="qrContainer">
+          <!-- QR SVG rendered here -->
+        </div>
+        <div class="qr-url-box">
+          <input type="text" id="qrDirectUrl" readonly>
+          <button class="action-btn primary" id="btnCopyQrUrl">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PEERJS FOR WORLDWIDE P2P SYNC & VOICE (NO SAME WI-FI NEEDED) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- YOUTUBE IFRAME API SCRIPT -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <!-- APP JAVASCRIPT -->
+  <script src="app.js"></script>
+</body>
+</html>
